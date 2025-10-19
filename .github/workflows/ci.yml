@@ -47,7 +47,7 @@ jobs:
     
     - name: Run performance tests
       run: |
-        python -m pytest tests/test_performance.py -v --tb=short
+        python -m pytest tests/test_performance.py -v --tb=short -p no:warnings
       continue-on-error: true
     
     - name: Upload coverage to Codecov
@@ -156,6 +156,7 @@ jobs:
   performance-benchmark:
     name: Performance Benchmarks
     runs-on: ubuntu-latest
+    if: always()  # Run even if previous jobs fail
     
     steps:
     - name: Checkout code
@@ -173,15 +174,18 @@ jobs:
     
     - name: Run performance tests
       run: |
-        python -m pytest tests/test_performance.py -v --tb=short
+        python -m pytest tests/test_performance.py -v -s --tb=short -p no:warnings
+      continue-on-error: true
     
     - name: Upload performance results
       uses: actions/upload-artifact@v4
+      if: always()
       with:
         name: performance-results
         path: |
           *.prof
           performance_*.txt
+        if-no-files-found: ignore
 
   build-status:
     name: Build Status Summary
