@@ -1,0 +1,21 @@
+# Coverage configuration file
+
+[run]
+source = .
+omit =
+    */tests/*
+    */venv/*
+    */.venv/*
+    */env/*
+    setup.py
+    */__pycache__/*
+    */site-packages/*
+
+[report]
+precision = 2
+show_missing = True
+skip_covered = False
+
+[html]
+directory = htmlcov
+
