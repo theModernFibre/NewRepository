@@ -12,7 +12,7 @@ from datetime import datetime
 # Add parent directory to path to import models
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from models import Book, Cart, CartItem, User, Order, PaymentGateway, EmailService
+from models_improved import Book, Cart, CartItem, User, Order, PaymentGateway, EmailService
 
 
 class TestBook(unittest.TestCase):
@@ -125,18 +125,20 @@ class TestCart(unittest.TestCase):
         self.assertEqual(self.cart.items[self.book1.title].quantity, 5)
     
     def test_update_quantity_to_zero(self):
-        """Test updating quantity to zero (BUG: should remove item)"""
+        """Test updating quantity to zero (FIXED: should remove item)"""
         self.cart.add_book(self.book1, 2)
         self.cart.update_quantity(self.book1.title, 0)
-        # BUG: Item should be removed but isn't
-        self.assertIn(self.book1.title, self.cart.items)
-        self.assertEqual(self.cart.items[self.book1.title].quantity, 0)
+        # FIXED: Item should be removed
+        self.assertNotIn(self.book1.title, self.cart.items)
+        self.assertTrue(self.cart.is_empty())
     
     def test_update_quantity_negative(self):
-        """Test updating quantity to negative value (edge case)"""
+        """Test updating quantity to negative value (FIXED: should remove item)"""
         self.cart.add_book(self.book1, 2)
         self.cart.update_quantity(self.book1.title, -1)
-        self.assertEqual(self.cart.items[self.book1.title].quantity, -1)
+        # FIXED: Item should be removed when quantity is negative
+        self.assertNotIn(self.book1.title, self.cart.items)
+        self.assertTrue(self.cart.is_empty())
     
     def test_get_total_price_empty_cart(self):
         """Test total price of empty cart"""
@@ -367,8 +369,9 @@ class TestPaymentGateway(unittest.TestCase):
         
         result = PaymentGateway.process_payment(payment_info)
         
-        # BUG: PayPal should be validated but currently passes without validation
-        self.assertTrue(result['success'])
+        # FIXED: PayPal should be validated and should fail
+        self.assertFalse(result['success'])
+        self.assertIn('message', result)
     
     def test_empty_card_number(self):
         """Test payment with empty card number"""
@@ -381,8 +384,9 @@ class TestPaymentGateway(unittest.TestCase):
         
         result = PaymentGateway.process_payment(payment_info)
         
-        # BUG: Should fail but currently succeeds
-        self.assertTrue(result['success'])
+        # FIXED: Should fail with empty card number
+        self.assertFalse(result['success'])
+        self.assertIn('message', result)
 
 
 class TestEmailService(unittest.TestCase):

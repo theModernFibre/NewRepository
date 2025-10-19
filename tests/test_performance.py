@@ -14,8 +14,8 @@ from io import StringIO
 # Add parent directory to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from models import Book, Cart, CartItem, User, Order
-from app import get_book_by_title, BOOKS
+from models_improved import Book, Cart, CartItem, User, Order
+from app_improved import get_book_by_title, BOOKS
 
 
 class TestCartPerformance(unittest.TestCase):
