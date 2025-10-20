@@ -19,6 +19,13 @@ import re
 app = Flask(__name__)
 app.secret_key = 'your_secret_key'
 
+# Configuration for load testing
+app.config['TESTING'] = True
+app.config['WTF_CSRF_ENABLED'] = False  # Disable CSRF for load testing
+app.config['SECRET_KEY'] = 'load-testing-secret-key'
+app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_HTTPONLY'] = False 
+
 # Global storage
 users = {}
 orders = {}
@@ -442,5 +449,5 @@ def update_profile():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port=8080, host='0.0.0.0')
 
